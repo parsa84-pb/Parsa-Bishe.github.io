@@ -1,0 +1,198 @@
+{
+  "syncedAt": "2026-11-28T11:30:36.321Z",
+  "username": "parsa84-pb",
+  "name": "Parsa Bishe",
+  "avatarUrl": "https://avatars.githubusercontent.com/u/58140172?v=4",
+  "profileUrl": "https://github.com/parsa84-pb",
+  "stats": {
+    "publicRepos": 11,
+    "listedRepos": 10,
+    "totalStars": 7,
+    "followers": 2,
+    "memberSince": 2019
+  },
+  "languages": [
+    {
+      "name": "Python",
+      "bytes": 67849790,
+      "percent": 91.3
+    },
+    {
+      "name": "C",
+      "bytes": 4044970,
+      "percent": 5.4
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 878118,
+      "percent": 1.2
+    },
+    {
+      "name": "HTML",
+      "bytes": 609847,
+      "percent": 0.8
+    },
+    {
+      "name": "CSS",
+      "bytes": 561416,
+      "percent": 0.8
+    },
+    {
+      "name": "XSLT",
+      "bytes": 153479,
+      "percent": 0.2
+    },
+    {
+      "name": "Assembly",
+      "bytes": 67932,
+      "percent": 0.1
+    },
+    {
+      "name": "VHDL",
+      "bytes": 62129,
+      "percent": 0.1
+    }
+  ],
+  "repos": [
+    {
+      "name": "classification-front",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/classification-front",
+      "homepage": "",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-07-01T21:49:57Z",
+      "createdAt": "2026-06-23T12:04:08Z",
+      "featuredSlug": null
+    },
+    {
+      "name": "multimodal-ai-classifier",
+      "description": "A full-stack Multimodal AI Web Application that analyzes video frames and images using a PyTorch Deep Learning Ensemble (ResNet50, EfficientNet B0, and MobileNet V3). Built with a Django REST Framework backend and an Ant Design-powered React frontend.",
+      "htmlUrl": "https://github.com/parsa84-pb/multimodal-ai-classifier",
+      "homepage": "",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-06-23T16:32:19Z",
+      "createdAt": "2026-06-23T16:14:09Z",
+      "featuredSlug": "multimodal-ai-classifier"
+    },
+    {
+      "name": "BBCsports-text-rnn-classifier",
+      "description": "A production-grade NLP pipeline comparing LSTM and GRU architectures on the BBCSport dataset, featuring advanced preprocessing, OOD stress-testing, and rigorous ablation studies. (PyTorch)",
+      "htmlUrl": "https://github.com/parsa84-pb/BBCsports-text-rnn-classifier",
+      "homepage": "",
+      "language": "Jupyter Notebook",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-06-16T12:29:41Z",
+      "createdAt": "2026-06-16T12:05:31Z",
+      "featuredSlug": "bbcsport-rnn-classifier"
+    },
+    {
+      "name": "ieee754-fpu-vhdl",
+      "description": "A modular, synthesizable IEEE 754 Floating-Point Arithmetic Unit (Adder, Multiplier, Divider) implemented in VHDL.",
+      "htmlUrl": "https://github.com/parsa84-pb/ieee754-fpu-vhdl",
+      "homepage": "",
+      "language": "C",
+      "topics": [],
+      "stars": 2,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-06-03T15:04:23Z",
+      "createdAt": "2026-06-02T16:52:21Z",
+      "featuredSlug": "ieee754-fpu-vhdl"
+    },
+    {
+      "name": "avr-parallel-led-controller",
+      "description": "\"Dual-architecture parallel LED controller for ATmega32 featuring fixed-tick and event-driven dynamic scheduling with low-power Idle sleep modes.\"",
+      "htmlUrl": "https://github.com/parsa84-pb/avr-parallel-led-controller",
+      "homepage": "",
+      "language": "Assembly",
+      "topics": [],
+      "stars": 2,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-06-03T15:03:33Z",
+      "createdAt": "2026-06-03T14:45:28Z",
+      "featuredSlug": null
+    },
+    {
+      "name": "Fashion-MNIST-MLP_ResNet-Evolution",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/Fashion-MNIST-MLP_ResNet-Evolution",
+      "homepage": "",
+      "language": "Jupyter Notebook",
+      "topics": [],
+      "stars": 2,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2026-05-31T13:31:35Z",
+      "createdAt": "2026-05-31T12:52:09Z",
+      "featuredSlug": "fashion-mnist-resnet"
+    },
+    {
+      "name": "dango_Ecommerce",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/dango_Ecommerce",
+      "homepage": "",
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2021-06-04T13:13:33Z",
+      "createdAt": "2021-06-02T10:53:49Z",
+      "featuredSlug": null
+    },
+    {
+      "name": "A.I_project",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/A.I_project",
+      "homepage": "",
+      "language": "Other",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2021-04-09T15:37:39Z",
+      "createdAt": "2021-04-09T15:37:39Z",
+      "featuredSlug": null
+    },
+    {
+      "name": "Django_Channels_Project",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/Django_Channels_Project",
+      "homepage": "",
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2021-04-07T19:12:00Z",
+      "createdAt": "2021-04-07T18:46:42Z",
+      "featuredSlug": null
+    },
+    {
+      "name": "react.js",
+      "description": "",
+      "htmlUrl": "https://github.com/parsa84-pb/react.js",
+      "homepage": "",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "updatedAt": "2021-02-13T07:06:49Z",
+      "createdAt": "2020-09-07T13:09:59Z",
+      "featuredSlug": null
+    }
+  ]
+}

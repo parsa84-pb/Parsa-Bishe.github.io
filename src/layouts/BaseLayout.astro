@@ -1,0 +1,534 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG, withBase } from '../data/site-config';
+import { SITE_CONTENT, type Locale } from '../data/content';
+import { CASE_STUDIES } from '../data/projects';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  canonicalPath: string;
+  alternateEnPath: string;
+  alternateFaPath: string;
+  isHome?: boolean;
+}
+
+const {
+  locale,
+  title,
+  description,
+  canonicalPath,
+  alternateEnPath,
+  alternateFaPath,
+  isHome = false,
+} = Astro.props;
+
+const copy = SITE_CONTENT[locale];
+const pageTitle = title || copy.seo.title;
+const pageDescription = description || copy.seo.description;
+const dir = locale === 'fa' ? 'rtl' : 'ltr';
+
+const canonicalUrl = new URL(withBase(canonicalPath), SITE_CONFIG.siteUrl).toString();
+const enUrl = new URL(withBase(alternateEnPath), SITE_CONFIG.siteUrl).toString();
+const faUrl = new URL(withBase(alternateFaPath), SITE_CONFIG.siteUrl).toString();
+const ogImageUrl = new URL(SITE_CONFIG.portraitOgPath, SITE_CONFIG.siteUrl).toString();
+const portraitUrl = new URL(SITE_CONFIG.portraitPath, SITE_CONFIG.siteUrl).toString();
+
+const switchHref = withBase(locale === 'en' ? alternateFaPath : alternateEnPath);
+const homeHref = withBase(locale === 'en' ? '/' : '/fa/');
+
+const sameAsLinks = [
+  SITE_CONFIG.social.github,
+  SITE_CONFIG.social.linkedin,
+  SITE_CONFIG.social.telegram,
+].filter((v): v is string => Boolean(v));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_CONFIG.siteUrl}/#website`,
+      url: SITE_CONFIG.siteUrl,
+      name: locale === 'fa' ? 'پارسا بیشه | Parsa Bishe' : 'Parsa Bishe — Engineering Portfolio',
+      inLanguage: [locale === 'fa' ? 'fa-IR' : 'en-US'],
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_CONFIG.siteUrl}/#person`,
+      name: locale === 'fa' ? 'پارسا بیشه' : 'Parsa Bishe',
+      alternateName: ['پارسا بیشه', 'Parsa Bishe', 'Parsa Bisheh', 'parsa84-pb'],
+      url: SITE_CONFIG.siteUrl,
+      image: portraitUrl,
+      email: `mailto:${SITE_CONFIG.email}`,
+      jobTitle: copy.seo.jobTitle,
+      worksFor: {
+        '@type': 'Organization',
+        name: 'Faraz Communications',
+        url: SITE_CONFIG.organizations.farazUrl,
+      },
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Amirkabir University of Technology (Tehran Polytechnic)',
+        url: SITE_CONFIG.organizations.autUrl,
+      },
+      affiliation: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Amirkabir University of Technology',
+        url: SITE_CONFIG.organizations.autUrl,
+      },
+      sameAs: sameAsLinks,
+      knowsAbout: [
+        'PyTorch',
+        'Deep Learning',
+        'Computer Vision',
+        'VHDL',
+        'Embedded Systems',
+        'C++',
+        'Django REST Framework',
+        'React',
+        'Linux',
+        'GPU Benchmarking',
+      ],
+    },
+    ...(isHome
+      ? [
+          {
+            '@type': 'ProfilePage',
+            '@id': `${canonicalUrl}#profilepage`,
+            url: canonicalUrl,
+            name: pageTitle,
+            mainEntity: { '@id': `${SITE_CONFIG.siteUrl}/#person` },
+            inLanguage: locale === 'fa' ? 'fa-IR' : 'en-US',
+          },
+        ]
+      : []),
+  ],
+};
+
+const paletteItems = [
+  { id: 'projects', label: copy.nav.projects, group: copy.commandPalette.groups.navigation, href: `${homeHref}#projects` },
+  { id: 'experience', label: copy.nav.experience, group: copy.commandPalette.groups.navigation, href: `${homeHref}#experience` },
+  { id: 'repos', label: copy.nav.repos, group: copy.commandPalette.groups.navigation, href: `${homeHref}#repos` },
+  { id: 'skills', label: copy.nav.skills, group: copy.commandPalette.groups.navigation, href: `${homeHref}#skills` },
+  { id: 'about', label: copy.nav.about, group: copy.commandPalette.groups.navigation, href: `${homeHref}#about` },
+  { id: 'contact', label: copy.nav.contact, group: copy.commandPalette.groups.navigation, href: `${homeHref}#contact` },
+  ...CASE_STUDIES.map((cs) => ({
+    id: `cs-${cs.slug}`,
+    label: cs[locale].title,
+    group: copy.commandPalette.groups.projects,
+    href: withBase(locale === 'en' ? `/en/projects/${cs.slug}/` : `/fa/projects/${cs.slug}/`),
+  })),
+  { id: 'act-lang', label: `${locale === 'en' ? 'Switch to Persian (فارسی)' : 'Switch to English (EN)'}`, group: copy.commandPalette.groups.actions, action: 'switch-lang', href: switchHref },
+  { id: 'act-theme', label: copy.nav.themeToggleLabel, group: copy.commandPalette.groups.actions, action: 'toggle-theme' },
+  { id: 'act-email', label: `${copy.sections.copyEmail}: ${SITE_CONFIG.email}`, group: copy.commandPalette.groups.actions, action: 'copy-email' },
+  { id: 'act-github', label: 'GitHub (@parsa84-pb)', group: copy.commandPalette.groups.actions, href: SITE_CONFIG.githubUrl, external: true },
+];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="author" content="Parsa Bishe" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="fa" href={faUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <!-- OpenGraph & Twitter -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={copy.seo.ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Theme initialization before paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved ? saved === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="selection:bg-cyan-500/30 selection:text-cyan-200">
+    <!-- Top Signal Bar -->
+    <div class="h-0.5 w-full bg-gradient-to-r from-cyan-500 via-sky-400 to-amber-500"></div>
+
+    <!-- Sticky Navbar -->
+    <header
+      class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-page)_88%,transparent)] backdrop-blur-md"
+    >
+      <nav
+        aria-label="Primary"
+        class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
+      >
+        <a href={homeHref} class="flex items-center gap-2.5 group">
+          <img
+            src={withBase('/favicon.svg')}
+            alt="PB"
+            width="30"
+            height="30"
+            class="h-7 w-7 rounded-lg border border-[var(--border-subtle)]"
+          />
+          <div class="leading-tight">
+            <div class="text-sm font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors">
+              {copy.nav.brand}
+            </div>
+            <div class="font-mono text-[11px] text-[var(--text-muted)] ltr-isolate">
+              @{copy.nav.brandSub}
+            </div>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-5 text-sm font-medium text-[var(--text-secondary)]">
+          <a href={`${homeHref}#projects`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.projects}</a>
+          <a href={`${homeHref}#experience`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.experience}</a>
+          <a href={`${homeHref}#repos`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.repos}</a>
+          <a href={`${homeHref}#skills`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.skills}</a>
+          <a href={`${homeHref}#about`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.about}</a>
+          <a href={`${homeHref}#contact`} class="hover:text-[var(--accent-cyan)] transition-colors">{copy.nav.contact}</a>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="cmd-palette-trigger"
+            type="button"
+            aria-label={copy.nav.commandPaletteLabel}
+            class="hidden sm:inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span class="kbd-chip">Ctrl+K</span>
+          </button>
+
+          <a
+            id="lang-switch-link"
+            href={switchHref}
+            class="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)] transition-colors"
+            title={locale === 'en' ? 'نسخه فارسی' : 'English Version'}
+          >
+            {copy.nav.langSwitchLabel}
+          </a>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label={copy.nav.themeToggleLabel}
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)] transition-colors cursor-pointer"
+          >
+            <svg class="h-4 w-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="h-4 w-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/60">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-[var(--text-secondary)]">{copy.nav.brand}</span>
+          <span>·</span>
+          <span>{copy.footer.builtWith}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>{copy.footer.shortcutsHint}</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Command Palette Modal -->
+    <div
+      id="cmd-palette-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.nav.commandPaletteLabel}
+      class="fixed inset-0 z-50 hidden items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-xs"
+    >
+      <div class="w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl">
+        <div class="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+          <svg class="h-4 w-4 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="cmd-palette-input"
+            type="text"
+            placeholder={copy.commandPalette.placeholder}
+            class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <span class="kbd-chip">Esc</span>
+        </div>
+        <div id="cmd-palette-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+        <div class="border-t border-[var(--border-subtle)] px-3.5 py-2 text-[11px] text-[var(--text-muted)]">
+          {copy.commandPalette.hint}
+        </div>
+      </div>
+    </div>
+
+    <!-- Shortcuts Modal -->
+    <div
+      id="shortcuts-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.commandPalette.shortcutsTitle}
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+    >
+      <div class="w-full max-w-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">{copy.commandPalette.shortcutsTitle}</h3>
+          <button id="shortcuts-close" type="button" class="kbd-chip cursor-pointer">Esc</button>
+        </div>
+        <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+          <li class="flex justify-between"><span>{copy.nav.commandPaletteLabel}</span><span class="kbd-chip">Ctrl+K / ⌘K</span></li>
+          <li class="flex justify-between"><span>{copy.nav.themeToggleLabel}</span><span class="kbd-chip">T</span></li>
+          <li class="flex justify-between"><span>{locale === 'en' ? 'Switch Language' : 'تغییر زبان'}</span><span class="kbd-chip">L</span></li>
+          <li class="flex justify-between"><span>{copy.commandPalette.shortcutsTitle}</span><span class="kbd-chip">?</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="global-toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-lg border border-[var(--accent-cyan)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-all duration-200"
+    ></div>
+
+    <script is:inline define:vars={{ paletteItems, emailAddr: SITE_CONFIG.email, copiedMsg: copy.sections.copiedToast, emptyMsg: copy.commandPalette.empty }}>
+      (function () {
+        var root = document.documentElement;
+        var themeBtn = document.getElementById('theme-toggle-btn');
+        var paletteModal = document.getElementById('cmd-palette-modal');
+        var paletteTrigger = document.getElementById('cmd-palette-trigger');
+        var paletteInput = document.getElementById('cmd-palette-input');
+        var paletteList = document.getElementById('cmd-palette-list');
+        var shortcutsModal = document.getElementById('shortcuts-modal');
+        var shortcutsClose = document.getElementById('shortcuts-close');
+        var toastEl = document.getElementById('global-toast');
+        var langLink = document.getElementById('lang-switch-link');
+
+        function showToast(msg) {
+          if (!toastEl) return;
+          toastEl.textContent = msg;
+          toastEl.classList.remove('opacity-0', 'translate-y-4');
+          toastEl.classList.add('opacity-100', 'translate-y-0');
+          clearTimeout(window.__toastTimer);
+          window.__toastTimer = setTimeout(function () {
+            toastEl.classList.add('opacity-0', 'translate-y-4');
+            toastEl.classList.remove('opacity-100', 'translate-y-0');
+          }, 2200);
+        }
+        window.__showToast = showToast;
+
+        function toggleTheme() {
+          var nextDark = !root.classList.contains('dark');
+          root.classList.toggle('dark', nextDark);
+          try {
+            localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+          } catch (e) {}
+        }
+
+        if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+        var activeIndex = 0;
+        var filtered = paletteItems.slice();
+
+        function runItem(item) {
+          closePalette();
+          if (item.action === 'toggle-theme') {
+            toggleTheme();
+            return;
+          }
+          if (item.action === 'copy-email') {
+            navigator.clipboard.writeText(emailAddr).then(function () {
+              showToast(copiedMsg);
+            });
+            return;
+          }
+          if (item.href) {
+            if (item.external) {
+              window.open(item.href, '_blank', 'noopener,noreferrer');
+            } else {
+              window.location.href = item.href;
+            }
+          }
+        }
+
+        function renderList() {
+          if (!paletteList) return;
+          paletteList.innerHTML = '';
+          if (filtered.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'px-3 py-4 text-center text-xs text-[var(--text-muted)]';
+            empty.textContent = emptyMsg;
+            paletteList.appendChild(empty);
+            return;
+          }
+          filtered.forEach(function (item, idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs transition-colors cursor-pointer ' +
+              (idx === activeIndex
+                ? 'bg-[var(--accent-cyan-soft)] text-[var(--accent-cyan)]'
+                : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]');
+            var labelSpan = document.createElement('span');
+            labelSpan.textContent = item.label;
+            var groupSpan = document.createElement('span');
+            groupSpan.className = 'text-[10px] text-[var(--text-muted)]';
+            groupSpan.textContent = item.group;
+            btn.appendChild(labelSpan);
+            btn.appendChild(groupSpan);
+            btn.addEventListener('click', function () {
+              runItem(item);
+            });
+            paletteList.appendChild(btn);
+          });
+        }
+
+        function openPalette() {
+          if (!paletteModal || !paletteInput) return;
+          paletteModal.classList.remove('hidden');
+          paletteModal.classList.add('flex');
+          paletteInput.value = '';
+          filtered = paletteItems.slice();
+          activeIndex = 0;
+          renderList();
+          setTimeout(function () {
+            paletteInput.focus();
+          }, 10);
+        }
+
+        function closePalette() {
+          if (!paletteModal) return;
+          paletteModal.classList.add('hidden');
+          paletteModal.classList.remove('flex');
+        }
+
+        function openShortcuts() {
+          if (!shortcutsModal) return;
+          shortcutsModal.classList.remove('hidden');
+          shortcutsModal.classList.add('flex');
+        }
+
+        function closeShortcuts() {
+          if (!shortcutsModal) return;
+          shortcutsModal.classList.add('hidden');
+          shortcutsModal.classList.remove('flex');
+        }
+
+        if (paletteTrigger) paletteTrigger.addEventListener('click', openPalette);
+        if (shortcutsClose) shortcutsClose.addEventListener('click', closeShortcuts);
+
+        if (paletteModal) {
+          paletteModal.addEventListener('click', function (e) {
+            if (e.target === paletteModal) closePalette();
+          });
+        }
+        if (shortcutsModal) {
+          shortcutsModal.addEventListener('click', function (e) {
+            if (e.target === shortcutsModal) closeShortcuts();
+          });
+        }
+
+        if (paletteInput) {
+          paletteInput.addEventListener('input', function () {
+            var q = paletteInput.value.trim().toLowerCase();
+            filtered = paletteItems.filter(function (item) {
+              return item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q);
+            });
+            activeIndex = 0;
+            renderList();
+          });
+
+          paletteInput.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              activeIndex = (activeIndex + 1) % Math.max(1, filtered.length);
+              renderList();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              activeIndex = (activeIndex - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
+              renderList();
+            } else if (e.key === 'Enter' && filtered[activeIndex]) {
+              e.preventDefault();
+              runItem(filtered[activeIndex]);
+            }
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          var tag = document.activeElement ? document.activeElement.tagName : '';
+          var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (paletteModal && !paletteModal.classList.contains('hidden')) {
+              closePalette();
+            } else {
+              openPalette();
+            }
+            return;
+          }
+
+          if (e.key === 'Escape') {
+            closePalette();
+            closeShortcuts();
+            return;
+          }
+
+          if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
+          if (e.key.toLowerCase() === 't') {
+            e.preventDefault();
+            toggleTheme();
+          } else if (e.key.toLowerCase() === 'l' && langLink) {
+            e.preventDefault();
+            window.location.href = langLink.getAttribute('href');
+          } else if (e.key === '?') {
+            e.preventDefault();
+            openShortcuts();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

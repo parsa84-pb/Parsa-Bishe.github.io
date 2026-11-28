@@ -1,0 +1,695 @@
+---
+import snapshot from '../data/github-snapshot.json';
+import { SITE_CONFIG, withBase } from '../data/site-config';
+import { SITE_CONTENT, type Locale } from '../data/content';
+import { CASE_STUDIES } from '../data/projects';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = SITE_CONTENT[locale];
+const isFa = locale === 'fa';
+const projectBase = withBase(isFa ? '/fa/projects/' : '/en/projects/');
+
+const toPersianDigits = (input: string | number) =>
+  String(input).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+
+const fmtNum = (n: number) => (isFa ? toPersianDigits(n) : String(n));
+
+const fmtDate = (iso: string) => {
+  try {
+    return new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 10);
+  }
+};
+
+const uniqueLanguages = Array.from(
+  new Set(snapshot.repos.map((r) => r.language).filter(Boolean))
+);
+
+const topLanguages = snapshot.languages.slice(0, 4);
+---
+
+<!-- HERO SECTION -->
+<section class="grid grid-cols-1 items-center gap-8 pb-14 lg:grid-cols-12 lg:gap-10">
+  <div class="space-y-6 lg:col-span-7">
+    <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-mono font-medium accent-pill">
+      <span class="h-2 w-2 rounded-full bg-[var(--accent-cyan)] animate-pulse"></span>
+      <span>{copy.hero.kicker}</span>
+    </div>
+
+    <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.2]">
+      {copy.hero.headline}
+    </h1>
+
+    <p class="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+      {copy.hero.intro}
+    </p>
+
+    <div class="flex flex-wrap gap-2">
+      {copy.hero.pills.map((pill) => (
+        <span class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+          {pill}
+        </span>
+      ))}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-1">
+      <a
+        href="#projects"
+        class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-cyan)] px-4 py-2.5 text-sm font-semibold text-slate-950 hover:opacity-90 transition-opacity"
+      >
+        <span>{copy.hero.ctaProjects}</span>
+        <svg class={`h-4 w-4 ${isFa ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 5l7 7-7 7" />
+        </svg>
+      </a>
+
+      {SITE_CONFIG.showResumeDownload && (
+        <a
+          href={SITE_CONFIG.resumePath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-cyan)] transition-colors"
+        >
+          <svg class="h-4 w-4 text-[var(--accent-amber)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>{copy.hero.ctaResume}</span>
+        </a>
+      )}
+
+      <a
+        href={SITE_CONFIG.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        <span>{copy.hero.ctaGithub}</span>
+      </a>
+
+      <a
+        href="#contact"
+        class="inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent-cyan)] transition-colors"
+      >
+        <span>{copy.hero.ctaContact}</span>
+      </a>
+    </div>
+
+    <!-- Live-Synced GitHub Quick Stats -->
+    <div class="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+      <div class="surface-card rounded-xl p-3">
+        <div class="font-mono text-xl font-bold text-[var(--text-primary)]">{fmtNum(snapshot.stats.publicRepos)}</div>
+        <div class="text-[11px] text-[var(--text-muted)]">{copy.hero.statsLabels.repos}</div>
+      </div>
+      <div class="surface-card rounded-xl p-3">
+        <div class="font-mono text-xl font-bold text-[var(--accent-amber)]">{fmtNum(snapshot.stats.totalStars)}</div>
+        <div class="text-[11px] text-[var(--text-muted)]">{copy.hero.statsLabels.stars}</div>
+      </div>
+      <div class="surface-card rounded-xl p-3">
+        <div class="font-mono text-xl font-bold text-[var(--accent-cyan)]">{fmtNum(snapshot.stats.memberSince)}</div>
+        <div class="text-[11px] text-[var(--text-muted)]">{copy.hero.statsLabels.since}</div>
+      </div>
+      <div class="surface-card rounded-xl p-3">
+        <div class="truncate font-mono text-sm font-semibold text-[var(--text-primary)] ltr-isolate">
+          {topLanguages.slice(0, 2).map((l) => l.name).join(' · ')}
+        </div>
+        <div class="mt-1 text-[11px] text-[var(--text-muted)]">{copy.hero.statsLabels.languages}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portrait Card -->
+  <div class="lg:col-span-5 flex justify-center lg:justify-end">
+    <div class="relative w-full max-w-[340px]">
+      <div class="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-transparent to-amber-500/20 blur-xl"></div>
+      <figure class="surface-card relative overflow-hidden rounded-2xl p-2 shadow-xl">
+        <img
+          src={SITE_CONFIG.portraitPath}
+          alt={copy.hero.portraitAlt}
+          width="960"
+          height="1200"
+          fetchpriority="high"
+          class="aspect-[4/5] w-full rounded-xl object-cover"
+        />
+        <figcaption class="mt-2 flex items-center justify-between px-2 pb-1 text-[11px] font-mono text-[var(--text-muted)]">
+          <span>{isFa ? 'پارسا بیشه' : 'Parsa Bishe'}</span>
+          <span class="ltr-isolate">AUT EE · @parsa84-pb</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED CASE STUDIES -->
+<section id="projects" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        {copy.sections.caseStudiesTitle}
+      </h2>
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">
+        {copy.sections.caseStudiesSub}
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+    {CASE_STUDIES.map((cs) => {
+      const data = cs[locale];
+      return (
+        <article class="surface-card flex flex-col justify-between rounded-2xl p-6">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded-md px-2.5 py-0.5 text-[11px] font-medium accent-pill">
+                {data.categoryLabel}
+              </span>
+              <span class="font-mono text-xs text-[var(--accent-amber)]">
+                {cs.headlineMetric[locale]}
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">
+              <a href={`${projectBase}${cs.slug}/`} class="hover:text-[var(--accent-cyan)] transition-colors">
+                {data.title}
+              </a>
+            </h3>
+
+            <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {data.summary}
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              {cs.stack.map((tech) => (
+                <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] ltr-isolate">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-xs font-semibold">
+            <a
+              href={`${projectBase}${cs.slug}/`}
+              class="inline-flex items-center gap-1.5 text-[var(--accent-cyan)] hover:underline"
+            >
+              <span>{copy.sections.viewCaseStudy}</span>
+              <svg class={`h-3.5 w-3.5 ${isFa ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a
+              href={cs.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              {copy.sections.viewRepo} ↗
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<!-- EXPERIENCE, RESEARCH & EDUCATION -->
+<section id="experience" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-8">
+    <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+      {copy.sections.experienceTitle}
+    </h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      {copy.sections.experienceSub}
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div class="space-y-5 lg:col-span-7">
+      {copy.experience.map((exp, idx) => (
+        <div class="surface-card rounded-2xl p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs font-bold text-[var(--accent-cyan)]">
+                {idx === 0 ? 'FC' : 'AUT'}
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-[var(--text-primary)]">{exp.role}</h3>
+                <div class="text-sm text-[var(--text-secondary)]">
+                  {exp.orgUrl ? (
+                    <a href={exp.orgUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-cyan)] underline decoration-[var(--border-strong)] underline-offset-4">
+                      {exp.organization}
+                    </a>
+                  ) : (
+                    exp.organization
+                  )}
+                </div>
+              </div>
+            </div>
+            <div class="text-end">
+              <span class="rounded-md px-2 py-0.5 text-[11px] font-medium amber-pill">{exp.badge}</span>
+              <div class="mt-1 font-mono text-xs text-[var(--text-muted)]">{exp.period}</div>
+            </div>
+          </div>
+
+          <ul class="mt-4 space-y-2 text-sm text-[var(--text-secondary)]">
+            {exp.points.map((pt) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-cyan)]"></span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {exp.tags.map((t) => (
+              <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Education Column -->
+    <div class="space-y-5 lg:col-span-5">
+      <div class="surface-card rounded-2xl p-6">
+        <h3 class="mb-4 text-base font-bold text-[var(--text-primary)]">{copy.sections.educationTitle}</h3>
+        <div class="space-y-6">
+          {copy.education.map((edu) => (
+            <div class="border-s-2 border-[var(--accent-cyan)] ps-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-[var(--text-muted)]">{edu.period}</span>
+                <span class="rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold accent-pill">{edu.gpa}</span>
+              </div>
+              <h4 class="mt-1 text-sm font-bold text-[var(--text-primary)]">{edu.degree}</h4>
+              <div class="text-xs text-[var(--text-secondary)]">{edu.institution}</div>
+              <ul class="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {edu.highlights.map((h) => (
+                  <li>• {h}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Language Breakdown Card -->
+      <div class="surface-card rounded-2xl p-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[var(--text-primary)]">{copy.hero.statsLabels.languages}</h3>
+          <span class="font-mono text-[11px] text-[var(--text-muted)]">GitHub API</span>
+        </div>
+        <div class="space-y-2.5">
+          {snapshot.languages.slice(0, 6).map((lang) => (
+            <div>
+              <div class="mb-1 flex justify-between text-xs">
+                <span class="font-mono font-medium text-[var(--text-primary)] ltr-isolate">{lang.name}</span>
+                <span class="font-mono text-[var(--text-muted)]">{fmtNum(lang.percent)}{isFa ? '٪' : '%'}</span>
+              </div>
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-amber-400"
+                  style={`width: ${Math.max(4, lang.percent)}%`}
+                ></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTO-SYNCED GITHUB ENGINEERING INDEX -->
+<section id="repos" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        {copy.sections.reposTitle}
+      </h2>
+      <p class="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">
+        {copy.sections.reposSub}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+      <span id="repo-synced-at" class="font-mono">
+        {copy.sections.reposSyncedPrefix} {fmtDate(snapshot.syncedAt)}
+      </span>
+      <button
+        id="repo-sync-live-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-cyan)] transition-colors cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span>{copy.sections.reposSyncBtn}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search, Language Chips & Sort -->
+  <div class="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="relative flex-1 max-w-md">
+      <input
+        id="repo-search-input"
+        type="search"
+        placeholder={copy.sections.reposSearchPlaceholder}
+        class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-cyan)] focus:outline-none"
+      />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div id="repo-lang-chips" class="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          data-lang="ALL"
+          class="repo-lang-chip rounded-lg border border-[var(--accent-cyan)] bg-[var(--accent-cyan-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-cyan)] cursor-pointer"
+        >
+          {copy.sections.reposAllLanguages}
+        </button>
+        {uniqueLanguages.map((lang) => (
+          <button
+            type="button"
+            data-lang={lang}
+            class="repo-lang-chip rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] cursor-pointer ltr-isolate"
+          >
+            {lang}
+          </button>
+        ))}
+      </div>
+
+      <select
+        id="repo-sort-select"
+        aria-label={copy.sections.reposSortLabel}
+        class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-cyan)] focus:outline-none"
+      >
+        <option value="updated">{copy.sections.reposSortUpdated}</option>
+        <option value="stars">{copy.sections.reposSortStars}</option>
+        <option value="alpha">{copy.sections.reposSortAlpha}</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="repo-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {snapshot.repos.map((repo) => (
+      <article
+        class="repo-card surface-card flex flex-col justify-between rounded-xl p-5"
+        data-name={repo.name.toLowerCase()}
+        data-desc={(repo.description || '').toLowerCase()}
+        data-lang={repo.language}
+        data-stars={repo.stars}
+        data-updated={repo.updatedAt}
+      >
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-mono text-sm font-bold text-[var(--text-primary)] break-all ltr-isolate">
+              <a href={repo.htmlUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-cyan)] transition-colors">
+                {repo.name}
+              </a>
+            </h3>
+            {repo.stars > 0 && (
+              <span class="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--accent-amber)]">
+                ★ {fmtNum(repo.stars)}
+              </span>
+            )}
+          </div>
+
+          <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            {repo.description || (isFa ? 'بدون توضیحات در مخزن گیت‌هاب.' : 'No repository description provided.')}
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-[11px] font-mono text-[var(--text-muted)]">
+          <span class="ltr-isolate">{repo.language}</span>
+          <div class="flex items-center gap-2">
+            {repo.featuredSlug && (
+              <a
+                href={`${projectBase}${repo.featuredSlug}/`}
+                class="text-[var(--accent-cyan)] hover:underline"
+              >
+                {isFa ? 'تحلیل' : 'Case Study'}
+              </a>
+            )}
+            <span>{fmtDate(repo.updatedAt)}</span>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div id="repo-empty-state" class="hidden rounded-xl border border-dashed border-[var(--border-subtle)] py-10 text-center text-sm text-[var(--text-muted)]">
+    {copy.sections.reposEmpty}
+  </div>
+</section>
+
+<!-- PRACTICAL SKILLS MATRIX -->
+<section id="skills" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-8">
+    <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+      {copy.sections.skillsTitle}
+    </h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      {copy.sections.skillsSub}
+    </p>
+  </div>
+
+  <div class="space-y-4">
+    {copy.skills.map((group) => (
+      <div class="surface-card overflow-hidden rounded-2xl">
+        <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-5 py-3 text-xs font-bold uppercase tracking-wider text-[var(--accent-cyan)]">
+          {group.domain}
+        </div>
+        <div class="divide-y divide-[var(--border-subtle)]">
+          {group.items.map((item) => (
+            <div class="grid grid-cols-1 gap-2 px-5 py-3.5 sm:grid-cols-12 sm:gap-4">
+              <div class="font-mono text-xs font-semibold text-[var(--text-primary)] sm:col-span-4">
+                {item.tool}
+              </div>
+              <div class="text-sm text-[var(--text-secondary)] sm:col-span-8">
+                {item.evidence}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- ABOUT ME -->
+<section id="about" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-6">
+    <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+      {copy.sections.aboutTitle}
+    </h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      {copy.sections.aboutSub}
+    </p>
+  </div>
+
+  <div class="surface-card rounded-2xl p-6 sm:p-8">
+    <div class="max-w-3xl space-y-4 text-sm leading-7 text-[var(--text-secondary)] sm:text-[15px]">
+      {copy.aboutParagraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="scroll-mt-20 border-t border-[var(--border-subtle)] py-12">
+  <div class="mb-6">
+    <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+      {copy.sections.contactTitle}
+    </h2>
+    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+      {copy.sections.contactSub}
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="surface-card rounded-2xl p-5">
+      <div class="text-xs text-[var(--text-muted)]">{copy.contact.emailLabel}</div>
+      <div class="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)] break-all ltr-isolate">
+        {SITE_CONFIG.email}
+      </div>
+      <div class="mt-4 flex items-center gap-2">
+        <button
+          id="copy-email-btn"
+          type="button"
+          class="rounded-lg bg-[var(--accent-cyan-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-cyan)] hover:opacity-90 cursor-pointer"
+        >
+          {copy.sections.copyEmail}
+        </button>
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          class="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          mailto ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="surface-card rounded-2xl p-5">
+      <div class="text-xs text-[var(--text-muted)]">{copy.contact.githubLabel}</div>
+      <div class="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)] ltr-isolate">
+        github.com/parsa84-pb
+      </div>
+      <div class="mt-4">
+        <a
+          href={SITE_CONFIG.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)]"
+        >
+          {copy.hero.ctaGithub} ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="surface-card rounded-2xl p-5">
+      <div class="text-xs text-[var(--text-muted)]">{copy.contact.locationLabel}</div>
+      <div class="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+        {copy.contact.locationValue}
+      </div>
+      <p class="mt-3 text-xs text-[var(--text-secondary)]">
+        {copy.contact.availability}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ username: SITE_CONFIG.githubUsername, syncingText: copy.sections.reposSyncing, syncBtnText: copy.sections.reposSyncBtn, syncedPrefix: copy.sections.reposSyncedPrefix, isFa, copiedToast: copy.sections.copiedToast, emailAddr: SITE_CONFIG.email }}>
+  (function () {
+    var searchInput = document.getElementById('repo-search-input');
+    var langChips = document.querySelectorAll('.repo-lang-chip');
+    var sortSelect = document.getElementById('repo-sort-select');
+    var repoGrid = document.getElementById('repo-grid');
+    var emptyState = document.getElementById('repo-empty-state');
+    var syncBtn = document.getElementById('repo-sync-live-btn');
+    var syncedAtEl = document.getElementById('repo-synced-at');
+    var copyEmailBtn = document.getElementById('copy-email-btn');
+
+    var activeLang = 'ALL';
+
+    if (copyEmailBtn) {
+      copyEmailBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(emailAddr).then(function () {
+          if (window.__showToast) window.__showToast(copiedToast);
+        });
+      });
+    }
+
+    function applyFilterAndSort() {
+      if (!repoGrid) return;
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var sortBy = sortSelect ? sortSelect.value : 'updated';
+      var cards = Array.from(repoGrid.querySelectorAll('.repo-card'));
+
+      cards.sort(function (a, b) {
+        if (sortBy === 'stars') {
+          return Number(b.dataset.stars || 0) - Number(a.dataset.stars || 0);
+        }
+        if (sortBy === 'alpha') {
+          return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+        }
+        return new Date(b.dataset.updated || 0).getTime() - new Date(a.dataset.updated || 0).getTime();
+      });
+
+      var visibleCount = 0;
+      cards.forEach(function (card) {
+        repoGrid.appendChild(card);
+        var name = card.dataset.name || '';
+        var desc = card.dataset.desc || '';
+        var lang = card.dataset.lang || '';
+        var matchesQuery = !q || name.includes(q) || desc.includes(q) || lang.toLowerCase().includes(q);
+        var matchesLang = activeLang === 'ALL' || lang === activeLang;
+        var show = matchesQuery && matchesLang;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilterAndSort);
+    if (sortSelect) sortSelect.addEventListener('change', applyFilterAndSort);
+
+    langChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        activeLang = chip.getAttribute('data-lang') || 'ALL';
+        langChips.forEach(function (c) {
+          var isSelected = c === chip;
+          c.classList.toggle('border-[var(--accent-cyan)]', isSelected);
+          c.classList.toggle('bg-[var(--accent-cyan-soft)]', isSelected);
+          c.classList.toggle('text-[var(--accent-cyan)]', isSelected);
+          c.classList.toggle('border-[var(--border-subtle)]', !isSelected);
+          c.classList.toggle('bg-[var(--bg-surface)]', !isSelected);
+          c.classList.toggle('text-[var(--text-secondary)]', !isSelected);
+        });
+        applyFilterAndSort();
+      });
+    });
+
+    if (syncBtn) {
+      syncBtn.addEventListener('click', function () {
+        var span = syncBtn.querySelector('span');
+        if (span) span.textContent = syncingText;
+        syncBtn.setAttribute('disabled', 'true');
+
+        fetch('https://api.github.com/users/' + username + '/repos?per_page=100&sort=updated&type=owner')
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function (repos) {
+            if (!Array.isArray(repos) || !repoGrid) return;
+            var byName = {};
+            repos.forEach(function (r) {
+              byName[r.name.toLowerCase()] = r;
+            });
+            repoGrid.querySelectorAll('.repo-card').forEach(function (card) {
+              var live = byName[card.dataset.name || ''];
+              if (live) {
+                card.dataset.stars = String(live.stargazers_count || 0);
+                card.dataset.updated = live.pushed_at || live.updated_at || card.dataset.updated;
+              }
+            });
+            applyFilterAndSort();
+            if (syncedAtEl) {
+              var now = new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }).format(new Date());
+              syncedAtEl.textContent = syncedPrefix + ' ' + now;
+            }
+          })
+          .catch(function () {
+            if (window.__showToast) {
+              window.__showToast(isFa ? 'محدودیت API گیت‌هاب؛ نمایش آخرین نسخه ذخیره‌شده.' : 'GitHub API rate-limited; showing baked snapshot.');
+            }
+          })
+          .finally(function () {
+            if (span) span.textContent = syncBtnText;
+            syncBtn.removeAttribute('disabled');
+          });
+      });
+    }
+  })();
+</script>
